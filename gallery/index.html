@@ -35,47 +35,128 @@
   <style>
     body { padding-top: 70px; }
 
-    /* ── Gallery grid ──────────────────────────────────────────────────────── */
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 1.5rem;
+    /* ── Timeline ──────────────────────────────────────────────────────────
+       Layout constants — change these two to resize the whole timeline.
+    ──────────────────────────────────────────────────────────────────────── */
+    :root {
+      --tl-media-w: 320px;   /* fixed width of the image column */
+      --tl-gap: 48px;        /* gap between image column and text column */
+      --tl-line: #d8d8d8;    /* vertical spine colour */
+      --tl-arrow-bg: #6fb3ae;
+      --tl-arrow-bg-hover: #57938e;
     }
-    .gallery-item {
+
+    .gallery-timeline {
       position: relative;
+      margin-top: 2rem;
+      padding-left: calc(var(--tl-media-w) + var(--tl-gap) / 2);
+    }
+    /* central vertical spine */
+    .gallery-timeline::before {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      left: calc(var(--tl-media-w) + var(--tl-gap) / 2);
+      width: 2px;
+      background: var(--tl-line);
+    }
+
+    .tl-entry {
+      position: relative;
+      display: grid;
+      grid-template-columns: var(--tl-media-w) 1fr;
+      column-gap: var(--tl-gap);
+      margin-left: calc(-1 * (var(--tl-media-w) + var(--tl-gap) / 2));
+      margin-bottom: 3rem;
+    }
+    .tl-entry:last-child { margin-bottom: 0; }
+
+    /* ── image / carousel ─────────────────────────────────────────────────── */
+    .tl-media {
+      position: relative;
+      width: var(--tl-media-w);
+    }
+    .tl-media-inner {
+      position: relative;
+      width: 100%;
       overflow: hidden;
       border-radius: 6px;
       background: #f0f0f0;
-      aspect-ratio: 4/3;
     }
-    .gallery-item img {
+    .tl-media-inner.is-portrait  { aspect-ratio: 3/4; }
+    .tl-media-inner.is-landscape { aspect-ratio: 4/3; }
+
+    .tl-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      display: block;
+    }
+    .tl-slide.active { opacity: 1; pointer-events: auto; }
+    .tl-slide img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: transform 0.3s ease;
     }
-    .gallery-item:hover img { transform: scale(1.05); }
-    .gallery-item .caption {
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      background: rgba(0,0,0,0.55);
-      color: #fff;
-      font-size: 0.75rem;
-      padding: 5px 8px;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-    .gallery-item:hover .caption { opacity: 1; }
 
-    /* ── Section label ─────────────────────────────────────────────────────── */
-    .gallery-section-label {
-      font-size: 1.1rem;
+    .tl-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px; height: 32px;
+      border: none;
+      border-radius: 50%;
+      background: var(--tl-arrow-bg);
+      color: #fff;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    }
+    .tl-arrow:hover { background: var(--tl-arrow-bg-hover); }
+    .tl-arrow-left  { left: -16px; }
+    .tl-arrow-right { right: -16px; }
+    .tl-media.single-image .tl-arrow { display: none; }
+
+    /* ── text content ──────────────────────────────────────────────────────── */
+    .tl-content { padding-top: 0.25rem; }
+    .tl-date {
+      font-size: 2rem;
       font-weight: 700;
-      margin: 2rem 0 0.5rem;
-      padding-bottom: 0.3rem;
-      border-bottom: 2px solid #eee;
+      line-height: 1.1;
+      margin: 0 0 0.4rem;
+    }
+    .tl-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0 0 0.6rem;
+    }
+    .tl-desc {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #555;
+    }
+    .tl-desc:empty { display: none; }
+
+    /* ── mobile ────────────────────────────────────────────────────────────── */
+    @media (max-width: 700px) {
+      :root { --tl-media-w: 100%; }
+      .gallery-timeline { padding-left: 20px; }
+      .gallery-timeline::before { left: 8px; }
+      .tl-entry {
+        grid-template-columns: 1fr;
+        margin-left: 0;
+        row-gap: 1rem;
+      }
+      .tl-media { width: 100%; margin-left: 20px; }
+      .tl-content { margin-left: 20px; }
     }
   </style>
 
@@ -97,72 +178,124 @@
       Field work, research sites, instruments, and events.
     </p>
 
-    <!-- ══ SECTION 1: Field Work ══════════════════════════════════════════════
-         HOW TO ADD A PHOTO:
-           1. Place your image in  /img/gallery/  folder
-           2. Copy any .gallery-item block below
-           3. Update the src path and caption text
-           4. Fancybox opens the full image on click automatically
+    <!-- ══ TIMELINE ═══════════════════════════════════════════════════════════
+         HOW TO ADD A NEW ENTRY:
+           1. Place your images in  /img/gallery/
+              Naming convention:  YYYYMM_EventTag_N_O.ext
+                YYYYMM    → year + month, e.g. 202607
+                EventTag  → short tag for the event, e.g. IISC, APR, Changthang
+                N         → image number within the entry (1–4, max 4 images)
+                O         → orientation: P = portrait, L = landscape
+           2. Copy one entry object below and paste it at the TOP of
+              GALLERY_ENTRIES (newest first — the page does not re-sort).
+              If two events fall in the same month, just order them the
+              way you want them to read, top to bottom.
+           3. Fill in date / title / images. Leave desc as "" to keep the
+              description slot empty (only the commented placeholder shows
+              in the source, nothing renders on the page), or write your
+              text directly into desc to have it appear.
+           4. Save — the script below renders everything automatically.
     ═══════════════════════════════════════════════════════════════════════════ -->
-    <div class="gallery-section-label">Field Work</div>
-    <div class="gallery-grid">
+    <div class="gallery-timeline" id="gallery-timeline"></div>
 
-      <!-- ── PHOTO 1 — replace src and caption ───────────────────────────── -->
-      <div class="gallery-item">
-        <a data-fancybox="gallery" href="/img/gallery/field_01.jpg" data-caption="Flux tower site — Leh, Ladakh">
-          <img src="/img/gallery/field_01.jpg" alt="Flux tower site">
-          <div class="caption">Flux tower — Leh, Ladakh</div>
-        </a>
-      </div>
+    <script>
+      // Newest entry first. Add new objects at the top of this array.
+      const GALLERY_ENTRIES = [
+        {
+          date: "July 2026",
+          title: "Joining IISc",
+          desc: "", // write here to replace the placeholder comment below
+          descPlaceholder: "Write about joining IISc here",
+          images: [
+            { src: "/files/gallery/202607_IISC_1_P.jpg", orientation: "P", caption: "Joining IISc" },
+            { src: "/files/gallery/202607_IISC_2_P.jpg", orientation: "P", caption: "Joining IISc" }
+          ]
+        },
+        {
+          date: "June 2026",
+          title: "Annual Progress Presentation",
+          desc: "",
+          descPlaceholder: "Write about the Annual Progress Presentation here",
+          images: [
+            { src: "/files/gallery/202606_APR_1_P.JPG", orientation: "P", caption: "Annual Progress Presentation" },
+            { src: "/files/gallery/202606_APR_2_P.JPG", orientation: "P", caption: "Annual Progress Presentation" }
+          ]
+        },
+        {
+          date: "June 2026",
+          title: "Field Visit at Changthang, Ladakh",
+          desc: "",
+          descPlaceholder: "Write about the Changthang field visit here",
+          images: [
+            { src: "/files/gallery/202606_Changthang_1_L.JPG", orientation: "L", caption: "Field visit at Changthang, Ladakh" },
+            { src: "/files/gallery/202606_Changthang_2_L.JPG", orientation: "L", caption: "Field visit at Changthang, Ladakh" },
+            { src: "/files/gallery/202606_Changthang_3_L.JPG", orientation: "L", caption: "Field visit at Changthang, Ladakh" },
+            { src: "/files/gallery/202606_Changthang_4_L.JPG", orientation: "L", caption: "Field visit at Changthang, Ladakh" }
+          ]
+        }
+        // ── ADD NEW ENTRIES ABOVE THIS LINE ─────────────────────────────────
+      ];
 
-      <!-- ── PHOTO 2 ────────────────────────────────────────────────────── -->
-      <div class="gallery-item">
-        <a data-fancybox="gallery" href="/img/gallery/field_02.jpg" data-caption="High altitude grassland transect">
-          <img src="/img/gallery/field_02.jpg" alt="High altitude grassland">
-          <div class="caption">High altitude grassland</div>
-        </a>
-      </div>
+      function renderGalleryTimeline(entries) {
+        const root = document.getElementById('gallery-timeline');
+        if (!root) return;
 
-      <!-- ── PHOTO 3 ────────────────────────────────────────────────────── -->
-      <div class="gallery-item">
-        <a data-fancybox="gallery" href="/img/gallery/field_03.jpg" data-caption="Eddy covariance instrument setup">
-          <img src="/img/gallery/field_03.jpg" alt="EC instruments">
-          <div class="caption">EC instrument setup</div>
-        </a>
-      </div>
+        entries.forEach((entry, entryIdx) => {
+          const images = (entry.images || []).slice(0, 4); // hard cap at 4
+          if (images.length === 0) return;
 
-      <!-- ── ADD MORE FIELD PHOTOS HERE ─────────────────────────────────────
-      <div class="gallery-item">
-        <a data-fancybox="gallery" href="/img/gallery/YOUR_IMAGE.jpg" data-caption="Your caption here">
-          <img src="/img/gallery/YOUR_IMAGE.jpg" alt="Alt text">
-          <div class="caption">Caption shown on hover</div>
-        </a>
-      </div>
-      ─────────────────────────────────────────────────────────────────────── -->
+          const orientationClass = images[0].orientation === 'L' ? 'is-landscape' : 'is-portrait';
+          const fancyboxGroup = 'tl-group-' + entryIdx;
 
-    </div><!-- /field work grid -->
+          const slidesHtml = images.map((img, i) => `
+            <a class="tl-slide${i === 0 ? ' active' : ''}"
+               data-fancybox="${fancyboxGroup}"
+               data-index="${i}"
+               href="${img.src}"
+               data-caption="${img.caption || entry.title}">
+              <img src="${img.src}" alt="${img.caption || entry.title}">
+            </a>`).join('');
 
-    <!-- ══ SECTION 2: Events & Conferences ═══════════════════════════════════ -->
-    <div class="gallery-section-label">Events &amp; Conferences</div>
-    <div class="gallery-grid">
+          const arrowsHtml = images.length > 1 ? `
+            <button type="button" class="tl-arrow tl-arrow-left" aria-label="Previous image">&larr;</button>
+            <button type="button" class="tl-arrow tl-arrow-right" aria-label="Next image">&rarr;</button>` : '';
 
-      <div class="gallery-item">
-        <a data-fancybox="gallery-events" href="/img/gallery/event_01.jpg" data-caption="Conference presentation">
-          <img src="/img/gallery/event_01.jpg" alt="Conference">
-          <div class="caption">Conference presentation</div>
-        </a>
-      </div>
+          const descHtml = entry.desc && entry.desc.trim().length
+            ? entry.desc
+            : `<!-- ${entry.descPlaceholder || 'Write something about this here'} -->`;
 
-      <!-- ── ADD MORE EVENT PHOTOS HERE ─────────────────────────────────────
-      <div class="gallery-item">
-        <a data-fancybox="gallery-events" href="/img/gallery/YOUR_IMAGE.jpg" data-caption="Your caption">
-          <img src="/img/gallery/YOUR_IMAGE.jpg" alt="Alt text">
-          <div class="caption">Caption</div>
-        </a>
-      </div>
-      ─────────────────────────────────────────────────────────────────────── -->
+          const entryEl = document.createElement('div');
+          entryEl.className = 'tl-entry';
+          entryEl.innerHTML = `
+            <div class="tl-media${images.length === 1 ? ' single-image' : ''}">
+              <div class="tl-media-inner ${orientationClass}">${slidesHtml}</div>
+              ${arrowsHtml}
+            </div>
+            <div class="tl-content">
+              <div class="tl-date">${entry.date}</div>
+              <div class="tl-title">${entry.title}</div>
+              <div class="tl-desc">${descHtml}</div>
+            </div>`;
+          root.appendChild(entryEl);
 
-    </div><!-- /events grid -->
+          // wire up the arrows for this entry only
+          const mediaEl = entryEl.querySelector('.tl-media-inner');
+          const slideEls = Array.from(mediaEl.querySelectorAll('.tl-slide'));
+          let current = 0;
+          const showSlide = (i) => {
+            slideEls[current].classList.remove('active');
+            current = (i + slideEls.length) % slideEls.length;
+            slideEls[current].classList.add('active');
+          };
+          const leftBtn = entryEl.querySelector('.tl-arrow-left');
+          const rightBtn = entryEl.querySelector('.tl-arrow-right');
+          if (leftBtn)  leftBtn.addEventListener('click', (e) => { e.preventDefault(); showSlide(current - 1); });
+          if (rightBtn) rightBtn.addEventListener('click', (e) => { e.preventDefault(); showSlide(current + 1); });
+        });
+      }
+
+      renderGalleryTimeline(GALLERY_ENTRIES);
+    </script>
 
   </div>
   </div>
