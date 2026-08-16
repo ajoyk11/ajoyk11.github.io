@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="author" content="Ajoy Karmakar">
+  <meta name="description" content="Gallery – Ajoy Karmakar">
+  <meta name="theme-color" content="rgb(251, 191, 183)">
+  <meta property="og:site_name" content="Ajoy Karmakar">
+  <meta property="og:title" content="Gallery | Ajoy Karmakar">
+  <meta property="og:description" content="Gallery – Ajoy Karmakar">
+  <meta property="og:url" content="/gallery/">
+  <meta property="og:locale" content="en-us">
+  <link rel="canonical" href="/gallery/">
+  <link rel="icon" type="image/png" href="/img/icon-32.png">
+  <link rel="apple-touch-icon" type="image/png" href="/img/icon-192.png">
+  <link rel="manifest" href="/index.webmanifest">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.8.6/css/academicons.min.css" integrity="sha256-uFVgMKfistnJAfoCUQigIl+JfUaP47GrRKjf6CTPVmw=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/css/all.min.css" integrity="sha256-+N4/V/SbAFiW1MPBCXnfnP9QSN3+Keu+NlB+0ev/YKQ=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancybox/3.5.7/jquery.fancybox.min.css" integrity="sha256-Vzbj7sDDS/woiFS3uNKo8eIuni59rjyNGtXfstRzStA=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.15.10/styles/github.min.css" crossorigin="anonymous" title="hl-light">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.15.10/styles/dracula.min.css" crossorigin="anonymous" title="hl-dark" disabled>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.5.1/leaflet.css" integrity="sha256-SHMGCYmST46SoyGgo4YR/9AlK1vf3ff84Aq9yK4hdqM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Cutive+Mono%7CLora:400,700%7CRoboto:400,700&display=swap">
+  <link rel="stylesheet" href="/css/academic.css">
+
+  <script>
+    window.PAGE_TITLE       = "Gallery | Ajoy Karmakar";
+    window.PAGE_DESCRIPTION = "Photo gallery of field work, research sites, and events.";
+    window.PAGE_URL         = "/gallery/";
+  </script>
+  <script src="/others/components.js"></script>
+
+  <style>
+    body { padding-top: 70px; }
+
+    /* ── Gallery grid ──────────────────────────────────────────────────────── */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 1.5rem;
+    }
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 6px;
+      background: #f0f0f0;
+      aspect-ratio: 4/3;
+    }
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .gallery-item:hover img { transform: scale(1.05); }
+    .gallery-item .caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(0,0,0,0.55);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 5px 8px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .gallery-item:hover .caption { opacity: 1; }
+
+    /* ── Section label ─────────────────────────────────────────────────────── */
+    .gallery-section-label {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 2rem 0 0.5rem;
+      padding-bottom: 0.3rem;
+      border-bottom: 2px solid #eee;
+    }
+  </style>
+
+  <title>Gallery | Ajoy Karmakar</title>
+</head>
+
+<body id="top" data-spy="scroll" data-offset="70" data-target="#navbar-main">
+
+  <!-- <script>SITE_searchOverlay();</script> -->
+  <script>SITE_navbar();</script>
+
+  <!-- ████████████████████████ CONTENT START ████████████████████████████████ -->
+  <div id="page-content">
+  <div class="container" style="max-width:960px; margin-bottom:4rem;">
+
+    <p style="margin:2rem 0 0.5rem;"><a href="/">&larr; Back to Home</a></p>
+    <h1 style="margin-bottom:0.3rem;">Gallery</h1>
+    <p style="color:#777; font-size:0.88rem; margin-bottom:0.5rem;">
+      Field work, research sites, instruments, and events.
+    </p>
+
+    <!-- ══ SECTION 1: Field Work ══════════════════════════════════════════════
+         HOW TO ADD A PHOTO:
+           1. Place your image in  /img/gallery/  folder
+           2. Copy any .gallery-item block below
+           3. Update the src path and caption text
+           4. Fancybox opens the full image on click automatically
+    ═══════════════════════════════════════════════════════════════════════════ -->
+    <div class="gallery-section-label">Field Work</div>
+    <div class="gallery-grid">
+
+      <!-- ── PHOTO 1 — replace src and caption ───────────────────────────── -->
+      <div class="gallery-item">
+        <a data-fancybox="gallery" href="/img/gallery/field_01.jpg" data-caption="Flux tower site — Leh, Ladakh">
+          <img src="/img/gallery/field_01.jpg" alt="Flux tower site">
+          <div class="caption">Flux tower — Leh, Ladakh</div>
+        </a>
+      </div>
+
+      <!-- ── PHOTO 2 ────────────────────────────────────────────────────── -->
+      <div class="gallery-item">
+        <a data-fancybox="gallery" href="/img/gallery/field_02.jpg" data-caption="High altitude grassland transect">
+          <img src="/img/gallery/field_02.jpg" alt="High altitude grassland">
+          <div class="caption">High altitude grassland</div>
+        </a>
+      </div>
+
+      <!-- ── PHOTO 3 ────────────────────────────────────────────────────── -->
+      <div class="gallery-item">
+        <a data-fancybox="gallery" href="/img/gallery/field_03.jpg" data-caption="Eddy covariance instrument setup">
+          <img src="/img/gallery/field_03.jpg" alt="EC instruments">
+          <div class="caption">EC instrument setup</div>
+        </a>
+      </div>
+
+      <!-- ── ADD MORE FIELD PHOTOS HERE ─────────────────────────────────────
+      <div class="gallery-item">
+        <a data-fancybox="gallery" href="/img/gallery/YOUR_IMAGE.jpg" data-caption="Your caption here">
+          <img src="/img/gallery/YOUR_IMAGE.jpg" alt="Alt text">
+          <div class="caption">Caption shown on hover</div>
+        </a>
+      </div>
+      ─────────────────────────────────────────────────────────────────────── -->
+
+    </div><!-- /field work grid -->
+
+    <!-- ══ SECTION 2: Events & Conferences ═══════════════════════════════════ -->
+    <div class="gallery-section-label">Events &amp; Conferences</div>
+    <div class="gallery-grid">
+
+      <div class="gallery-item">
+        <a data-fancybox="gallery-events" href="/img/gallery/event_01.jpg" data-caption="Conference presentation">
+          <img src="/img/gallery/event_01.jpg" alt="Conference">
+          <div class="caption">Conference presentation</div>
+        </a>
+      </div>
+
+      <!-- ── ADD MORE EVENT PHOTOS HERE ─────────────────────────────────────
+      <div class="gallery-item">
+        <a data-fancybox="gallery-events" href="/img/gallery/YOUR_IMAGE.jpg" data-caption="Your caption">
+          <img src="/img/gallery/YOUR_IMAGE.jpg" alt="Alt text">
+          <div class="caption">Caption</div>
+        </a>
+      </div>
+      ─────────────────────────────────────────────────────────────────────── -->
+
+    </div><!-- /events grid -->
+
+  </div>
+  </div>
+  <!-- ████████████████████████ CONTENT END ██████████████████████████████████ -->
+
+  <script>SITE_footer();</script>
+  <script>SITE_citeModal();</script>
+  <script>SITE_scripts();</script>
+
+</body>
+</html>

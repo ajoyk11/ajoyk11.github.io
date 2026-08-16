@@ -75,6 +75,7 @@
           <li class="nav-item"><a class="nav-link" href="/#publications" data-target="#publications"> <span>Publications</span></a></li>
           <li class="nav-item"><a class="nav-link" href="/#experience"   data-target="#experience">   <span>Experience</span></a></li>
           <li class="nav-item"><a class="nav-link" href="/#contact"      data-target="#contact">      <span>Contact</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="/gallery/"><span>Gallery</span></a></li>
           <li class="nav-item"><a class="nav-link" href="/files/Ajoy_CV.pdf" target="_blank" rel="noopener noreferrer"><span>CV</span></a></li>
         </ul>
         <ul class="navbar-nav ml-auto">
@@ -90,8 +91,8 @@
   <div id="section-research"></div>
   <div id="section-publications"></div>
   <div id="section-experience"></div>
-  <!-- <div id="section-skills"></div> -->
   <div id="section-contact"></div>
+  <!-- <div id="section-gallery"></div> -->
 
   <!-- FOOTER -->
   <div class="container">
@@ -181,8 +182,8 @@
       { id: "section-research",     file: "/research.html" },
       { id: "section-publications", file: "/publication/index-section.html" },
       { id: "section-experience",   file: "/experience.html" },
-      /* { id: "section-skills",    file: "/skills.html" }, */
-      { id: "section-contact",      file: "/contact.html" }
+      { id: "section-contact",      file: "/contact.html" }, 
+      { id: "section-gallery",    file: "/gallery.html" }
     ];
     sections.forEach(function (s) {
       fetch(s.file)
