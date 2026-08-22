@@ -35,30 +35,36 @@
   <style>
     body { padding-top: 70px; }
 
-    /* ── Timeline ──────────────────────────────────────────────────────────
-       Layout constants — change these two to resize the whole timeline.
+    /* ── Timeline — "field log" treatment ─────────────────────────────────
+       Layout constants unchanged from before — same two columns, same
+       widths. Only the visual dressing below is new.
     ──────────────────────────────────────────────────────────────────────── */
     :root {
-      --tl-media-w: 320px;   /* fixed width of the image column */
-      --tl-gap: 48px;        /* gap between image column and text column */
-      --tl-line: #d8d8d8;    /* vertical spine colour */
-      --tl-arrow-bg: #6fb3ae;
-      --tl-arrow-bg-hover: #57938e;
+      --tl-media-w: 320px;
+      --tl-gap: 48px;
+      --tl-ink: #1f2e29;
+      --tl-muted: #5b6b64;
+      --tl-line: #cfd9d3;
+      --tl-accent: #3f7d74;
+      --tl-accent-soft: #eaf2f0;
+      --tl-paper: #fdfdfb;
+      --tl-mono: 'Cutive Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+      --tl-serif: 'Lora', Georgia, serif;
     }
 
     .gallery-timeline {
       position: relative;
-      margin-top: 2rem;
+      margin-top: 2.5rem;
       padding-left: calc(var(--tl-media-w) + var(--tl-gap) / 2);
     }
-    /* central vertical spine */
+    /* central vertical spine — soft gradient instead of a flat line */
     .gallery-timeline::before {
       content: "";
       position: absolute;
-      top: 0; bottom: 0;
+      top: 6px; bottom: 6px;
       left: calc(var(--tl-media-w) + var(--tl-gap) / 2);
-      width: 2px;
-      background: var(--tl-line);
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--tl-line) 4%, var(--tl-line) 96%, transparent);
     }
 
     .tl-entry {
@@ -67,21 +73,41 @@
       grid-template-columns: var(--tl-media-w) 1fr;
       column-gap: var(--tl-gap);
       margin-left: calc(-1 * (var(--tl-media-w) + var(--tl-gap) / 2));
-      margin-bottom: 3rem;
+      margin-bottom: 4rem;
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
     }
+    .tl-entry.tl-visible { opacity: 1; transform: translateY(0); }
     .tl-entry:last-child { margin-bottom: 0; }
 
-    /* ── image / carousel ─────────────────────────────────────────────────── */
-    .tl-media {
-      position: relative;
-      width: var(--tl-media-w);
+    /* node on the spine, level with the image */
+    .tl-node {
+      position: absolute;
+      left: calc(var(--tl-media-w) + var(--tl-gap) / 2);
+      top: 28px;
+      width: 9px; height: 9px;
+      background: var(--tl-paper);
+      border: 2px solid var(--tl-accent);
+      border-radius: 50%;
+      transform: translateX(-50%);
+      z-index: 1;
     }
+
+    /* ── image / carousel — mounted like a print on a page ──────────────────── */
+    .tl-media { position: relative; width: var(--tl-media-w); }
     .tl-media-inner {
       position: relative;
       width: 100%;
       overflow: hidden;
-      border-radius: 6px;
-      background: #f0f0f0;
+      border-radius: 3px;
+      background: #eef0ee;
+      box-shadow: 0 1px 2px rgba(31,46,41,0.06), 0 10px 24px -14px rgba(31,46,41,0.35);
+      transition: box-shadow 0.35s ease, transform 0.35s ease;
+    }
+    .tl-media:hover .tl-media-inner {
+      transform: translateY(-3px);
+      box-shadow: 0 2px 4px rgba(31,46,41,0.08), 0 18px 30px -14px rgba(31,46,41,0.4);
     }
     .tl-media-inner.is-portrait  { aspect-ratio: 3/4; }
     .tl-media-inner.is-landscape { aspect-ratio: 4/3; }
@@ -92,7 +118,7 @@
       inset: 0;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.45s ease;
       display: block;
     }
     .tl-slide.active { opacity: 1; pointer-events: auto; }
@@ -101,56 +127,94 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: transform 0.6s ease;
     }
+    .tl-media:hover .tl-slide.active img { transform: scale(1.045); }
 
     .tl-arrow {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      width: 32px; height: 32px;
+      width: 30px; height: 30px;
       border: none;
       border-radius: 50%;
-      background: var(--tl-arrow-bg);
-      color: #fff;
-      font-size: 1rem;
+      background: var(--tl-paper);
+      color: var(--tl-accent);
+      font-size: 0.85rem;
       line-height: 1;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 2;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      box-shadow: 0 1px 3px rgba(31,46,41,0.15), 0 4px 10px rgba(31,46,41,0.12);
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
     }
-    .tl-arrow:hover { background: var(--tl-arrow-bg-hover); }
-    .tl-arrow-left  { left: -16px; }
-    .tl-arrow-right { right: -16px; }
+    .tl-arrow:hover { background: var(--tl-accent); color: #fff; transform: translateY(-50%) scale(1.08); }
+    .tl-arrow:focus-visible { outline: 2px solid var(--tl-accent); outline-offset: 2px; }
+    .tl-arrow-left  { left: -15px; }
+    .tl-arrow-right { right: -15px; }
     .tl-media.single-image .tl-arrow { display: none; }
 
+    /* dot indicator under the image, echoes current slide */
+    .tl-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .tl-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      background: var(--tl-line);
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .tl-dot.active { background: var(--tl-accent); transform: scale(1.3); }
+    .tl-dot:focus-visible { outline: 2px solid var(--tl-accent); outline-offset: 2px; }
+    .tl-media.single-image + .tl-dots,
+    .tl-dots:has(.tl-dot:only-child) { display: none; }
+
     /* ── text content ──────────────────────────────────────────────────────── */
-    .tl-content { padding-top: 0.25rem; }
+    .tl-content { padding-top: 0.3rem; }
     .tl-date {
-      font-size: 2rem;
+      font-family: var(--tl-serif);
+      font-size: 2.1rem;
       font-weight: 700;
       line-height: 1.1;
-      margin: 0 0 0.4rem;
+      color: var(--tl-ink);
+      margin: 0 0 0.35rem;
     }
     .tl-title {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 700;
-      margin: 0 0 0.6rem;
+      color: var(--tl-ink);
+      margin: 0 0 0.9rem;
+    }
+    .tl-rule {
+      width: 40px;
+      height: 0;
+      border-top: 1px dashed var(--tl-line);
+      margin: 0 0 0.9rem;
     }
     .tl-desc {
       font-size: 0.92rem;
-      line-height: 1.6;
-      color: #555;
+      line-height: 1.7;
+      color: var(--tl-muted);
+      max-width: 46ch;
     }
     .tl-desc:empty { display: none; }
+    .tl-desc:empty + .tl-rule,
+    .tl-content:has(.tl-desc:empty) .tl-rule { margin-bottom: 0; border-color: transparent; }
 
     /* ── mobile ────────────────────────────────────────────────────────────── */
     @media (max-width: 700px) {
       :root { --tl-media-w: 100%; }
       .gallery-timeline { padding-left: 20px; }
       .gallery-timeline::before { left: 8px; }
+      .tl-node { left: 8px; top: -14px; }
       .tl-entry {
         grid-template-columns: 1fr;
         margin-left: 0;
@@ -158,6 +222,11 @@
       }
       .tl-media { width: 100%; margin-left: 20px; }
       .tl-content { margin-left: 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tl-entry { opacity: 1; transform: none; transition: none; }
+      .tl-media-inner, .tl-slide img, .tl-arrow { transition: none; }
     }
   </style>
 
@@ -200,8 +269,8 @@
           desc: "",
           descPlaceholder: "Write about the Annual Progress Presentation here",
           images: [
-            { src: "/files/gallery/202606_APR_1_S.jpg", orientation: "S", caption: "Annual Progress Presentation" },
-            { src: "/files/gallery/202606_APR_2_S.jpg", orientation: "S", caption: "Annual Progress Presentation" }
+            { src: "/files/gallery/202606_APR_1_S.JPG", orientation: "S", caption: "Annual Progress Presentation" },
+            { src: "/files/gallery/202606_APR_2_S.JPG", orientation: "S", caption: "Annual Progress Presentation" }
           ]
         },
         {
@@ -246,6 +315,12 @@
             <button type="button" class="tl-arrow tl-arrow-left" aria-label="Previous image">&larr;</button>
             <button type="button" class="tl-arrow tl-arrow-right" aria-label="Next image">&rarr;</button>` : '';
 
+          const dotsHtml = images.length > 1
+            ? `<div class="tl-dots">${images.map((_, i) =>
+                `<button type="button" class="tl-dot${i === 0 ? ' active' : ''}" data-slide="${i}" aria-label="Show image ${i + 1}"></button>`
+              ).join('')}</div>`
+            : '';
+
           const descHtml = entry.desc && entry.desc.trim().length
             ? entry.desc
             : `<!-- ${entry.descPlaceholder || 'Write something about this here'} -->`;
@@ -253,31 +328,60 @@
           const entryEl = document.createElement('div');
           entryEl.className = 'tl-entry';
           entryEl.innerHTML = `
+            <span class="tl-node" aria-hidden="true"></span>
             <div class="tl-media${images.length === 1 ? ' single-image' : ''}">
               <div class="tl-media-inner ${orientationClass}">${slidesHtml}</div>
               ${arrowsHtml}
+              ${dotsHtml}
             </div>
             <div class="tl-content">
               <div class="tl-date">${entry.date}</div>
               <div class="tl-title">${entry.title}</div>
+              <div class="tl-rule"></div>
               <div class="tl-desc">${descHtml}</div>
             </div>`;
           root.appendChild(entryEl);
 
-          // wire up the arrows for this entry only
+          // wire up the arrows + dots for this entry only, sharing one state
           const mediaEl = entryEl.querySelector('.tl-media-inner');
           const slideEls = Array.from(mediaEl.querySelectorAll('.tl-slide'));
+          const dotEls = Array.from(entryEl.querySelectorAll('.tl-dot'));
           let current = 0;
           const showSlide = (i) => {
             slideEls[current].classList.remove('active');
+            if (dotEls[current]) dotEls[current].classList.remove('active');
             current = (i + slideEls.length) % slideEls.length;
             slideEls[current].classList.add('active');
+            if (dotEls[current]) dotEls[current].classList.add('active');
           };
           const leftBtn = entryEl.querySelector('.tl-arrow-left');
           const rightBtn = entryEl.querySelector('.tl-arrow-right');
           if (leftBtn)  leftBtn.addEventListener('click', (e) => { e.preventDefault(); showSlide(current - 1); });
           if (rightBtn) rightBtn.addEventListener('click', (e) => { e.preventDefault(); showSlide(current + 1); });
+          dotEls.forEach((dot) => {
+            dot.addEventListener('click', (e) => {
+              e.preventDefault();
+              showSlide(parseInt(dot.dataset.slide, 10));
+            });
+          });
         });
+
+        // scroll-reveal — entries fade/rise into place as they enter view
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const entryEls = Array.from(root.querySelectorAll('.tl-entry'));
+        if (reduceMotion || !('IntersectionObserver' in window)) {
+          entryEls.forEach(el => el.classList.add('tl-visible'));
+        } else {
+          const io = new IntersectionObserver((observed) => {
+            observed.forEach(item => {
+              if (item.isIntersecting) {
+                item.target.classList.add('tl-visible');
+                io.unobserve(item.target);
+              }
+            });
+          }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+          entryEls.forEach(el => io.observe(el));
+        }
       }
 
       renderGalleryTimeline(GALLERY_ENTRIES);
