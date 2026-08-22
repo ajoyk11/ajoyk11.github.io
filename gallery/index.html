@@ -85,6 +85,7 @@
     }
     .tl-media-inner.is-portrait  { aspect-ratio: 3/4; }
     .tl-media-inner.is-landscape { aspect-ratio: 4/3; }
+    .tl-media-inner.is-square    { aspect-ratio: 1/1; }
 
     .tl-slide {
       position: absolute;
@@ -175,27 +176,9 @@
     <p style="margin:2rem 0 0.5rem;"><a href="/">&larr; Back to Home</a></p>
     <h1 style="margin-bottom:0.3rem;">Gallery</h1>
     <p style="color:#777; font-size:0.88rem; margin-bottom:0.5rem;">
-      Field work, research sites, instruments, and events.
+      Research Activities, Field Visits, Instrumentation, Presentation and On & off-Site Photos.
     </p>
 
-    <!-- ══ TIMELINE ═══════════════════════════════════════════════════════════
-         HOW TO ADD A NEW ENTRY:
-           1. Place your images in  /img/gallery/
-              Naming convention:  YYYYMM_EventTag_N_O.ext
-                YYYYMM    → year + month, e.g. 202607
-                EventTag  → short tag for the event, e.g. IISC, APR, Changthang
-                N         → image number within the entry (1–4, max 4 images)
-                O         → orientation: P = portrait, L = landscape
-           2. Copy one entry object below and paste it at the TOP of
-              GALLERY_ENTRIES (newest first — the page does not re-sort).
-              If two events fall in the same month, just order them the
-              way you want them to read, top to bottom.
-           3. Fill in date / title / images. Leave desc as "" to keep the
-              description slot empty (only the commented placeholder shows
-              in the source, nothing renders on the page), or write your
-              text directly into desc to have it appear.
-           4. Save — the script below renders everything automatically.
-    ═══════════════════════════════════════════════════════════════════════════ -->
     <div class="gallery-timeline" id="gallery-timeline"></div>
 
     <script>
@@ -204,7 +187,7 @@
         {
           date: "July 2026",
           title: "Joining IISc",
-          desc: "", // write here to replace the placeholder comment below
+          desc: "Joined the Civi Engineering Department, Indian Institute of Science (IISc) as a Junior Reserech Fellow (JRF). ", // write here to replace the placeholder comment below
           descPlaceholder: "Write about joining IISc here",
           images: [
             { src: "/files/gallery/202607_IISC_1_P.jpg", orientation: "P", caption: "Joining IISc" },
@@ -217,8 +200,8 @@
           desc: "",
           descPlaceholder: "Write about the Annual Progress Presentation here",
           images: [
-            { src: "/files/gallery/202606_APR_1_P.JPG", orientation: "P", caption: "Annual Progress Presentation" },
-            { src: "/files/gallery/202606_APR_2_P.JPG", orientation: "P", caption: "Annual Progress Presentation" }
+            { src: "/files/gallery/202606_APR_1_S.JPG", orientation: "S", caption: "Annual Progress Presentation" },
+            { src: "/files/gallery/202606_APR_2_S.JPG", orientation: "S", caption: "Annual Progress Presentation" }
           ]
         },
         {
@@ -244,7 +227,10 @@
           const images = (entry.images || []).slice(0, 4); // hard cap at 4
           if (images.length === 0) return;
 
-          const orientationClass = images[0].orientation === 'L' ? 'is-landscape' : 'is-portrait';
+          const orientationClass =
+            images[0].orientation === 'L' ? 'is-landscape' :
+            images[0].orientation === 'S' ? 'is-square' :
+            'is-portrait';
           const fancyboxGroup = 'tl-group-' + entryIdx;
 
           const slidesHtml = images.map((img, i) => `
