@@ -160,19 +160,16 @@ def build_homepage_section(pubs):
         '      </div>\n'
         '      <div class="col-12 col-lg-8">\n'
         '        <div class="alert alert-note">\n'
-        '          <div>\n'
-        '            Quickly discover relevant content by'
-        ' <a href="/publication/">filtering publications</a>.\n'
-        '          </div>\n'
+        f'          <div>Showing {n} recent works, '
+        ' <a href="/publication/">find full list and filter</a>.</div>\n'
         '        </div>\n'
-        f'        <p style="font-size:0.88em;color:#777;">Showing {n} most recent works,'
-        ' sorted by date. <a href="/publication/">See full list.</a></p>\n'
         f'{items}\n'
         '      </div>\n'
         '    </div>\n'
         '  </div>\n'
         '</section>'
     )
+
 
 
 # ── 2. FULL PUBLICATION PAGE ──────────────────────────────────────────────────
