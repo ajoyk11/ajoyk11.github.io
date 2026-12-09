@@ -252,6 +252,8 @@
 
     <script>
       // Newest entry first. Add new objects at the top of this array.
+      // After copying new photos into /files/gallery/, run  python generate_thumbs.py
+      // to make their small page copies (files/gallery/thumbs/). Write the ORIGINAL path in src.
       const GALLERY_ENTRIES = [
         {
           date: "Sept 2026",
@@ -314,11 +316,11 @@
           desc: "The International Tropical Meteorology Symposium (INTROMET-2025) was successfully held at the Indian Institute of Tropical Meteorology (IITM), Pune, from 18 to 20 November 2025, in association with the Indian Meteorological Society (IMS) and the India Meteorological Department (IMD).",
           descPlaceholder: "Write about the Changthang field visit here",
           images: [
-            { src: "/files/gallery/202511_INTROMET_1_P.JPG", orientation: "P", caption: "INTROMET Conference at IITM-Pune" },
-            { src: "/files/gallery/202511_INTROMET_2_L.JPG", orientation: "L", caption: "INTROMET Conference at IITM-Pune"},
-            { src: "/files/gallery/202511_INTROMET_3_L.JPG", orientation: "L", caption: "INTROMET Conference at IITM-Pune" },
-            { src: "/files/gallery/202511_INTROMET_4_L.JPG", orientation: "L", caption: "INTROMET Conference at IITM-Pune"},
-            { src: "/files/gallery/202511_INTROMET_5_P.JPG", orientation: "P", caption: "INTROMET Conference at IITM-Pune" },
+            { src: "/files/gallery/202511_INTROMET_1_P.jpg", orientation: "P", caption: "INTROMET Conference at IITM-Pune" },
+            { src: "/files/gallery/202511_INTROMET_2_L.jpg", orientation: "L", caption: "INTROMET Conference at IITM-Pune"},
+            { src: "/files/gallery/202511_INTROMET_3_L.jpg", orientation: "L", caption: "INTROMET Conference at IITM-Pune" },
+            { src: "/files/gallery/202511_INTROMET_4_L.jpg", orientation: "L", caption: "INTROMET Conference at IITM-Pune"},
+            { src: "/files/gallery/202511_INTROMET_5_P.jpg", orientation: "P", caption: "INTROMET Conference at IITM-Pune" },
             { src: "/files/gallery/202511_INTROMET_6_P.JPG", orientation: "P", caption: "INTROMET Conference at IITM-Pune"}
             
           ]
@@ -329,9 +331,9 @@
           desc: ".",
           descPlaceholder: "Write about the Changthang field visit here",
           images: [
-            { src: "/files/gallery/202510_Changthang_1_L.JPG", orientation: "L", caption: "First Field Visit at Changthang Ladakh" },
+            { src: "/files/gallery/202510_Changthang_1_L.jpg", orientation: "L", caption: "First Field Visit at Changthang Ladakh" },
             { src: "/files/gallery/202510_Changthang_2_L.JPG", orientation: "L", caption: "First Field Visit at Changthang Ladakh"},
-            { src: "/files/gallery/202510_Changthang_3_L.JPG", orientation: "L", caption: "First Field Visit at Changthang Ladakh" },
+            { src: "/files/gallery/202510_Changthang_3_L.jpg", orientation: "L", caption: "First Field Visit at Changthang Ladakh" },
             { src: "/files/gallery/202510_Changthang_4_L.JPG", orientation: "L", caption: "First Field Visit at Changthang Ladakh"}
           ]
         },
@@ -425,12 +427,45 @@
         // ── ADD NEW ENTRIES ABOVE THIS LINE ─────────────────────────────────
       ];
 
+      // Small web copy shown on the page; the original (img.src) opens full-screen.
+      //   /files/gallery/ABC_1_L.JPG  ->  /files/gallery/thumbs/ABC_1_L.jpg
+      // Make the copies with:  python generate_thumbs.py   (from the repo root)
+      function galleryThumb(src) {
+        return src.replace(/\/([^\/]+)\.[^.\/]+$/, '/thumbs/$1.jpg');
+      }
+
+      // If an image fails to load:
+      //  1) thumbnail missing  -> show the original photo instead;
+      //  2) original missing   -> retry once with the other extension case,
+      //     because GitHub Pages is case-sensitive (".JPG" != ".jpg") while
+      //     Windows/localhost is not.
+      function galleryImgFallback(img) {
+        if (img.dataset.original && !img.dataset.thumbFailed) {
+          img.dataset.thumbFailed = '1';
+          console.warn('Gallery: no thumbnail for "' + img.dataset.original + '". Run generate_thumbs.py.');
+          img.src = img.dataset.original;
+          return;
+        }
+        if (img.dataset.fallbackTried) return;
+        img.dataset.fallbackTried = '1';
+        const src = img.getAttribute('src');
+        const m = src.match(/\.(jpe?g|png|webp|gif)$/i);
+        if (!m) return;
+        const ext = m[1];
+        const alt = ext === ext.toLowerCase() ? ext.toUpperCase() : ext.toLowerCase();
+        const newSrc = src.slice(0, -ext.length) + alt;
+        console.warn('Gallery: "' + src + '" not found, trying "' + newSrc + '". Fix the filename in GALLERY_ENTRIES.');
+        img.src = newSrc;
+        const link = img.closest('a');
+        if (link) link.setAttribute('href', newSrc);
+      }
+
       function renderGalleryTimeline(entries) {
         const root = document.getElementById('gallery-timeline');
         if (!root) return;
 
         entries.forEach((entry, entryIdx) => {
-          const images = (entry.images || []).slice(0, 5); // hard cap at 4
+          const images = (entry.images || []).slice(0, 5); // hard cap at 5
           if (images.length === 0) return;
 
           const orientationClass =
@@ -445,7 +480,9 @@
                data-index="${i}"
                href="${img.src}"
                data-caption="${img.caption || entry.title}">
-              <img src="${img.src}" alt="${img.caption || entry.title}">
+              <img src="${galleryThumb(img.src)}" data-original="${img.src}" alt="${img.caption || entry.title}"
+                   loading="${entryIdx < 2 ? 'eager' : 'lazy'}" decoding="async"
+                   onerror="galleryImgFallback(this)">
             </a>`).join('');
 
           const arrowsHtml = images.length > 1 ? `

@@ -269,6 +269,7 @@ def build_pub_page(pubs):
 '        <li class="nav-item"><a class="nav-link" href="/#experience"><span>Experience</span></a></li>\n'
 '        <li class="nav-item"><a class="nav-link active" href="/publication/"><span>Publications</span></a></li>\n'
 '        <li class="nav-item"><a class="nav-link" href="/#contact"><span>Contact</span></a></li>\n'
+'        <li class="nav-item"><a class="nav-link" href="/gallery/"><span>Gallery</span></a></li>\n'
 '        <li class="nav-item"><a class="nav-link" href="/files/Ajoy_CV.pdf"><span>CV</span></a></li>\n'
 '      </ul>\n'
 '    </div>\n'
