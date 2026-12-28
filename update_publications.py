@@ -73,11 +73,9 @@ def get_url(pub):
     return None
 
 
-def doi_btn(pub, na_to_404=False):
-    doi_raw = (pub.get("DOI", "") or "").strip()
+def doi_btn(pub):
+    """DOI / Link button, or nothing when the entry has neither (e.g. a thesis)."""
     url = get_url(pub)
-    if doi_raw.upper() == "NA" and na_to_404:
-        return '<a class="btn btn-outline-primary my-1 mr-1 btn-sm" href="/404.html">DOI / Link</a>'
     if url:
         return (f'<a class="btn btn-outline-primary my-1 mr-1 btn-sm" '
                 f'href="{url}" target="_blank" rel="noopener">DOI / Link</a>')
@@ -119,9 +117,8 @@ def homepage_item(pub):
     title    = pub.get("Title", "").strip()
     year     = pub.get("Year", "").strip()
     pub_type = pub.get("Type", "").strip()
-    pub_slug = slugify(title)[:60]
     authors  = author_display(pub["_authors"], bold_me=True)
-    btn      = doi_btn(pub, na_to_404=False)
+    btn      = doi_btn(pub)
     badge    = type_badge(pub_type)
     # DOI/Link on the same line as year and badge
     btn_inline = f"&nbsp;{btn}" if btn else ""
@@ -130,7 +127,7 @@ def homepage_item(pub):
         f'<div class="media stream-item">\n'
         f'  <div class="media-body">\n'
         f'    <h3 class="article-title mb-0 mt-0">\n'
-        f'      <a href="/publication/{pub_slug}/">{title}</a>\n'
+        f'      {title}\n'
         f'    </h3>\n'
         f'    <div class="stream-meta article-metadata">\n'
         f'      <div>\n'
@@ -178,12 +175,11 @@ def full_item(pub):
     title    = pub.get("Title", "").strip()
     year     = pub.get("Year", "").strip()
     pub_type = pub.get("Type", "").strip()
-    pub_slug = slugify(title)[:60]
     ltype    = pub_type.lower()
     authors  = author_display(pub["_authors"], bold_me=True)
     badge    = type_badge(pub_type)
     url      = get_url(pub)
-    btn      = doi_btn(pub, na_to_404=True)
+    btn      = doi_btn(pub)
     # DOI/Link on the same line as year and badge
     btn_inline = f"&nbsp;{btn}" if btn else ""
 
@@ -215,7 +211,7 @@ def full_item(pub):
         f'<div class="pub-list-item" data-type="{pub_type.lower()}" data-year="{year}"\n'
         f'     style="margin-bottom:1.2rem;padding-bottom:1rem;border-bottom:1px solid #eee;">\n'
         f'  <div style="font-weight:600;">\n'
-        f'    <a href="/publication/{pub_slug}/">{title}</a>\n'
+        f'    {title}\n'
         f'  </div>\n'
         f'  <div style="font-size:0.88em;color:#555;margin-top:3px;">{authors}</div>\n'
         f'  <div style="margin-top:4px;">'

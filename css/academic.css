@@ -8297,6 +8297,10 @@ ul.share li:hover i {
 .dark .home-section:nth-of-type(even) {
   background-color: #23252f; }
 
+/* Overrides the light inline background set in research.html */
+.dark .home-section.wg-research {
+  background-color: #1d3f5a !important; }
+
 @media screen and (max-width: 768px) {
   .home-section {
     padding: 60px 0 60px 0; }
@@ -8948,6 +8952,7 @@ body.dark,
 .dark table > tbody > tr:hover > th {
   background-color: #3c3e4a; }
 
+.dark .stream-item .article-title,
 .dark .article-title a {
   color: #fff; }
 

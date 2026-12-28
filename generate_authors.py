@@ -193,9 +193,7 @@ def build_author_page(display_name, slug, pubs_for_author):
     items = []
     for pub in pubs_for_author:
         title = pub["Title"]
-        # link to publication slug if available, else just text
-        pub_slug = slugify(pub["Title"])[:60]   # trim long titles
-        item = f'        <li><a href="/publication/{pub_slug}/">{title}</a></li>'
+        item = f'        <li>{title}</li>'
         items.append(item)
     pub_list_html = "\n".join(items) if items else "        <li>No publications found.</li>"
 
@@ -218,8 +216,7 @@ def build_admin_page(pubs):
     items = []
     for pub in pubs:
         title = pub["Title"]
-        pub_slug = slugify(title)[:60]
-        item = f'        <li><a href="/publication/{pub_slug}/">{title}</a></li>'
+        item = f'        <li>{title}</li>'
         items.append(item)
     pub_list_html = "\n".join(items)
 

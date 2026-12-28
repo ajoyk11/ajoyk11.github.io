@@ -137,8 +137,8 @@ if os.path.exists(CSV_FILE):
 
         entries.append({
             "objectID":     url_path,
-            "url":          url_path,
-            "relpermalink": url_path,
+            "url":          "/publication/",
+            "relpermalink": "/publication/",
             "title":        title,
             "section":      "publication",
             "type":         ptype.lower() if ptype else "publication",

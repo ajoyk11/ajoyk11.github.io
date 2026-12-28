@@ -8,11 +8,8 @@
       </div>
       <div class="col-12 col-lg-8">
         <div class="alert alert-note">
-          <div>
-            Quickly discover relevant content by <a href="/publication/">filtering publications</a>.
-          </div>
+          <div>Showing 5 recent works,  <a href="/publication/">find full list and filter</a>.</div>
         </div>
-        <p style="font-size:0.88em;color:#777;">Showing 5 most recent works, sorted by date. <a href="/publication/">See full list.</a></p>
 <div class="media stream-item">
   <div class="media-body">
     <h3 class="article-title mb-0 mt-0">
